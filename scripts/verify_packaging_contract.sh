@@ -42,7 +42,11 @@ expand = ->(patterns) { Array(patterns).flat_map { |p| Dir.glob(p, base: root) }
 api = expand.call(spec.fetch("public_header_files"))
 c_headers = Dir.glob("tronlink-iOS-core/Classes/ABI/TrezorCrypto/**/*.h", base: root).sort
 trezor = spec.fetch("subspecs").find { |s| s["name"] == "Trezor" }
-abort "Trezor public header leak" unless (api & c_headers).empty?
+trezor_public = expand.call(trezor.fetch("public_header_files")) & expand.call(trezor.fetch("source_files"))
+module_map = File.read(File.join(root, spec.fetch("module_map")))
+umbrella = module_map[/^\s*umbrella header "([^"]+)"/, 1]
+abort "standalone Trezor is missing its umbrella header" unless trezor_public.any? { |p| File.basename(p) == umbrella }
+abort "Trezor public header leak" unless ((api + trezor_public) & c_headers).empty?
 abort "missing public wordlist" unless api.any? { |p| p.end_with?("/TLMnemonicWordlist.h") }
 abort "missing project-only Trezor headers" unless expand.call(trezor.fetch("project_header_files")) == c_headers
 abort "missing Trezor visibility flag" unless Array(trezor["compiler_flags"]).include?("-fvisibility=$(TLCORE_TREZOR_VISIBILITY)")
