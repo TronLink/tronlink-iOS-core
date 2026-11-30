@@ -13,6 +13,8 @@
 FOUNDATION_EXPORT double TLCoreVersionNumber;
 FOUNDATION_EXPORT const unsigned char TLCoreVersionString[];
 
+// The root spec installs these public API headers together. Trezor alone omits them.
+#if __has_include("TLMnemonicWordlist.h")
 #import "Api.pbrpc.h"
 #import "Api_Tron.pbobjc.h"
 #import "Zksnark.pbobjc.h"
@@ -36,3 +38,4 @@ FOUNDATION_EXPORT const unsigned char TLCoreVersionString[];
 #import "Descriptor.pbobjc.h"
 #import "EthereumCrypto.h"
 #import "TLMnemonicWordlist.h"
+#endif

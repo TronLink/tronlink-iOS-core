@@ -13,7 +13,6 @@ Pod::Spec.new do |s|
   s.framework = 'Security'
 
   api_headers = [
-    'tronlink-iOS-core/Classes/TLCore-umbrella.h',
     'tronlink-iOS-core/Classes/ABI/ObjectiveC/*.h',
     'tronlink-iOS-core/Classes/gRPC/**/*.h'
   ]
@@ -33,8 +32,15 @@ Pod::Spec.new do |s|
   s.module_map = 'tronlink-iOS-core/TLCore.modulemap'
 
   s.subspec 'Trezor' do |crypto|
-    crypto.source_files = "#{trezor_root}/**/*.{h,c,m}"
+    # Both the standalone and full framework use this umbrella header.
+    umbrella_header = 'tronlink-iOS-core/Classes/TLCore-umbrella.h'
+    crypto.source_files = [umbrella_header, "#{trezor_root}/**/*.{h,c,m}"]
+    crypto.public_header_files = umbrella_header
     crypto.project_header_files = "#{trezor_root}/**/*.h"
+    crypto.preserve_paths = [
+      'tronlink-iOS-core/Classes/ABI/ObjectiveC/TLMnemonicWordlist.h',
+      "#{trezor_headers}/*.table"
+    ]
     crypto.compiler_flags = '-fvisibility=$(TLCORE_TREZOR_VISIBILITY)'
   end
 
