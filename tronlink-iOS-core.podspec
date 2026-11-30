@@ -37,6 +37,10 @@ Pod::Spec.new do |s|
     crypto.source_files = [umbrella_header, "#{trezor_root}/**/*.{h,c,m}"]
     crypto.public_header_files = umbrella_header
     crypto.project_header_files = "#{trezor_root}/**/*.h"
+    crypto.preserve_paths = [
+      'tronlink-iOS-core/Classes/ABI/ObjectiveC/TLMnemonicWordlist.h',
+      "#{trezor_headers}/*.table"
+    ]
     crypto.compiler_flags = '-fvisibility=$(TLCORE_TREZOR_VISIBILITY)'
   end
 
